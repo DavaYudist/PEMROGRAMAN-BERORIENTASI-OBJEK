@@ -41,7 +41,7 @@ switch ($mode) {
     "2" { java -cp $BIN_DIR SourceCode.TestSistemRental }
     "3" { java -cp $BIN_DIR server.ServerRental }
     default {
-        java "-Djava.library.path=$FX_BIN" -Dprism.order=sw --module-path $FX_LIB --add-modules javafx.controls,javafx.web -cp $BIN_DIR SourceCode.Launcher
+        java "-Djava.library.path=$FX_BIN" "-Dprism.order=sw" --module-path $FX_LIB --add-modules javafx.controls,javafx.web -cp $BIN_DIR SourceCode.Launcher
     }
 }
 
