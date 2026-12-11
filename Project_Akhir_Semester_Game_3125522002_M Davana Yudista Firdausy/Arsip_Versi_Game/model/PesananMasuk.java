@@ -27,11 +27,13 @@ public class PesananMasuk implements Serializable {
     private boolean denganSopir;
     private boolean jaminanTambahan; // Setelah aksi 'Minta Jaminan'
 
-    // Risk Badges (Indikator Risiko Penggelapan)
-    private final boolean dokumenLengkap; // true = KTP+KK, false = Cuma KTP
-    private final boolean nomorHpLama;    // true = HP Lama, false = Nomor Baru
-    private final boolean transferBank;   // true = Transfer Bank, false = Tunai
-    private final boolean blacklistAsosiasi; // true = Pernah bermasalah di grup rental
+    // Risk Badges (Indikator Risiko Penggelapan - 6 Customer Risk Signals)
+    private final boolean dokumenLengkap; // sig.doc: true = KTP+KK, false = Cuma KTP
+    private final boolean nomorHpLama;    // sig.hp: true = HP Lama, false = Nomor Baru
+    private final boolean transferBank;   // sig.pay: true = Transfer Bank, false = Tunai
+    private final boolean blacklistAsosiasi; // sig.bl: true = Pernah bermasalah di grup rental
+    private final boolean luarKota;       // sig.dst: true = Luar Kota, false = Dalam Kota
+    private final boolean instansiResmi;  // sig.lg: true = Instansi/Perusahaan Resmi, false = Perorangan
 
     private StatusPesanan status;
     private String platDialokasikan;
@@ -41,6 +43,15 @@ public class PesananMasuk implements Serializable {
     public PesananMasuk(long id, String namaPenyewa, String keperluan, String kategoriDiminta, int durasiJam,
                         boolean denganSopir, boolean dokumenLengkap, boolean nomorHpLama,
                         boolean transferBank, boolean blacklistAsosiasi) {
+        this(id, namaPenyewa, keperluan, kategoriDiminta, durasiJam,
+                denganSopir, dokumenLengkap, nomorHpLama, transferBank, blacklistAsosiasi,
+                false, false);
+    }
+
+    public PesananMasuk(long id, String namaPenyewa, String keperluan, String kategoriDiminta, int durasiJam,
+                        boolean denganSopir, boolean dokumenLengkap, boolean nomorHpLama,
+                        boolean transferBank, boolean blacklistAsosiasi,
+                        boolean luarKota, boolean instansiResmi) {
         this.id = id;
         this.namaPenyewa = namaPenyewa;
         this.keperluan = keperluan;
@@ -51,6 +62,8 @@ public class PesananMasuk implements Serializable {
         this.nomorHpLama = nomorHpLama;
         this.transferBank = transferBank;
         this.blacklistAsosiasi = blacklistAsosiasi;
+        this.luarKota = luarKota;
+        this.instansiResmi = instansiResmi;
         this.jaminanTambahan = false;
         this.status = StatusPesanan.PENDING;
         this.platDialokasikan = "-";
@@ -58,15 +71,16 @@ public class PesananMasuk implements Serializable {
 
     /**
      * Menghitung skor risiko penggelapan (0 - 100).
-     * Jika menggunakan supir, risiko penggelapan = 0 (dijamin aman).
+     * Jika menggunakan supir atau instansi resmi, risiko penggelapan = 0 (dijamin aman).
      */
     public int hitungSkorRisiko() {
-        if (denganSopir) return 0;
+        if (instansiResmi || denganSopir) return 0;
 
         int skor = 10; // Basis awal
         if (!dokumenLengkap) skor += 35; // Cuma KTP
         if (!nomorHpLama) skor += 25;    // Nomor HP baru aktif
         if (!transferBank) skor += 20;   // Tunai muka
+        if (luarKota) skor += 15;        // Tujuan luar kota / luar pulau
         if (blacklistAsosiasi) skor += 45; // Nama muncul di grup wa asosiasi
 
         if (jaminanTambahan) {
@@ -104,6 +118,8 @@ public class PesananMasuk implements Serializable {
     public boolean isNomorHpLama() { return nomorHpLama; }
     public boolean isTransferBank() { return transferBank; }
     public boolean isBlacklistAsosiasi() { return blacklistAsosiasi; }
+    public boolean isLuarKota() { return luarKota; }
+    public boolean isInstansiResmi() { return instansiResmi; }
     public StatusPesanan getStatus() { return status; }
     public void setStatus(StatusPesanan status) { this.status = status; }
     public String getPlatDialokasikan() { return platDialokasikan; }
@@ -113,16 +129,26 @@ public class PesananMasuk implements Serializable {
     public int getHariMulai() { return hariMulai; }
     public void setHariMulai(int hariMulai) { this.hariMulai = hariMulai; }
 
+    public static String escapeJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t");
+    }
+
     public String toJson() {
         return String.format(Locale.US,
             "{\"id\":%d,\"nama\":\"%s\",\"keperluan\":\"%s\",\"kategori\":\"%s\",\"durasiJam\":%d," +
             "\"sopir\":%b,\"dokumenLengkap\":%b,\"nomorLama\":%b,\"transfer\":%b,\"blacklist\":%b," +
+            "\"luarKota\":%b,\"instansi\":%b," +
             "\"jaminan\":%b,\"skorRisiko\":%d,\"tingkatBahaya\":\"%s\",\"status\":\"%s\",\"plat\":\"%s\"," +
             "\"hariMulai\":%d,\"jamMulai\":%d}",
-            id, namaPenyewa.replace("\"", "\\\""), keperluan.replace("\"", "\\\""),
-            kategoriDiminta, durasiJam, denganSopir, dokumenLengkap, nomorHpLama, transferBank,
-            blacklistAsosiasi, jaminanTambahan, hitungSkorRisiko(), getTingkatBahaya(),
-            status.name(), platDialokasikan, hariMulai, jamMulai);
+            id, escapeJson(namaPenyewa), escapeJson(keperluan),
+            escapeJson(kategoriDiminta), durasiJam, denganSopir, dokumenLengkap, nomorHpLama, transferBank,
+            blacklistAsosiasi, luarKota, instansiResmi, jaminanTambahan, hitungSkorRisiko(), getTingkatBahaya(),
+            status.name(), escapeJson(platDialokasikan), hariMulai, jamMulai);
     }
 }
 

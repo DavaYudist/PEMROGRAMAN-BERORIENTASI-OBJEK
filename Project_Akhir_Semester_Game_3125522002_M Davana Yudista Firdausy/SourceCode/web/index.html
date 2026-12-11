@@ -1,360 +1,80 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FleetSumenep Tycoon - Indonesian Car Rental Management Simulation</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rental Mobil Sumekar · Sistem Manajemen Rental</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Ikon garis lucide (ISC), 24px viewBox, stroke 1.5 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-ringkasan" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+      <symbol id="i-tamu" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+      <symbol id="i-pelanggan" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-kontrak" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
+      <symbol id="i-parkir" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></symbol>
+      <symbol id="i-armada" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+      <symbol id="i-kas" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="i-simpan" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+      <symbol id="i-kunci" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+      <symbol id="i-kembali" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+      <symbol id="i-servis" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+      <symbol id="i-gps" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-mesin" viewBox="0 0 24 24"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+      <symbol id="i-tutup" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-cek" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-cari" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+      <symbol id="i-keluar" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-muat" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    </defs>
+  </svg>
 
-    <div class="container-app">
-        <!-- 1. TOP OPERATIONAL HUD -->
-        <header class="top-hud">
-            <div class="hud-brand">
-                <div class="brand-beacon"></div>
-                <div class="brand-info">
-                    <h1 id="hud-garage-name">Garasi Magang Sumenep</h1>
-                    <span class="badge-rating">★ 5.0 Rental Terpercaya</span>
-                </div>
-            </div>
-
-            <!-- Financial Metric & Time Tracker -->
-            <div class="hud-metrics">
-                <div class="cash-card">
-                    <span class="cash-label">Kas Operasional</span>
-                    <span class="cash-val" id="hud-cash-val">Rp 250.000.000</span>
-                </div>
-                <div class="clock-card" id="hud-clock-val">
-                    ⏱️ Hari 1 (Senin), 08:00 WIB
-                </div>
-            </div>
-
-            <!-- Simulation Speed Controls -->
-            <div class="speed-group">
-                <button class="btn-speed" id="spd-pause" onclick="setSimSpeed(0)">⏸️</button>
-                <button class="btn-speed" id="spd-half" onclick="setSimSpeed(0.5)">½x</button>
-                <button class="btn-speed active" id="spd-1x" onclick="setSimSpeed(1)">1x</button>
-                <button class="btn-speed" id="spd-2x" onclick="setSimSpeed(2)">2x</button>
-                <button class="btn-speed" id="spd-4x" onclick="setSimSpeed(4)">4x</button>
-            </div>
-        </header>
-
-        <!-- EVENT MUSIMAN HUD BANNER -->
-        <div id="hud-event-banner" class="event-banner" style="display:none;"></div>
-
-        <!-- 2. STATS BANNER PILLS -->
-        <div class="stats-banner">
-            <div class="stat-pill-card">
-                <div class="label">Total Armada</div>
-                <div class="val" id="stat-total-armada">3 Unit</div>
-            </div>
-            <div class="stat-pill-card">
-                <div class="label">Unit Disewa</div>
-                <div class="val" id="stat-onroad" style="color: var(--primary-main);">0 Unit</div>
-            </div>
-            <div class="stat-pill-card">
-                <div class="label">Kapasitas Garasi</div>
-                <div class="val" id="stat-kapasitas">8 Bay Slot</div>
-            </div>
-            <div class="stat-pill-card">
-                <div class="label">Supir Tetap</div>
-                <div class="val" id="stat-supir">2 Orang</div>
-            </div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="plate plate--brand">M SMK</span>
+        <div class="brand-text">
+          <span class="brand-name" id="namaUsaha">Rental Mobil Sumekar</span>
+          <span class="brand-sub">Sistem manajemen rental</span>
         </div>
+      </div>
 
-        <!-- 3. TABS CONTAINER -->
+      <nav class="nav" aria-label="Menu utama">
+        <button class="nav-item" data-page="ringkasan"><svg class="ic"><use href="#i-ringkasan"/></svg><span>Ringkasan</span></button>
+        <button class="nav-item" data-page="tamu"><svg class="ic"><use href="#i-tamu"/></svg><span>Meja depan</span><span class="nav-count" id="cTamu"></span></button>
+        <button class="nav-item" data-page="kontrak"><svg class="ic"><use href="#i-kontrak"/></svg><span>Kontrak sewa</span><span class="nav-count" id="cKontrak"></span></button>
+        <button class="nav-item" data-page="pelanggan"><svg class="ic"><use href="#i-pelanggan"/></svg><span>Pelanggan</span></button>
+        <div class="nav-label">Garasi</div>
+        <button class="nav-item" data-page="parkir"><svg class="ic"><use href="#i-parkir"/></svg><span>Denah parkir</span></button>
+        <button class="nav-item" data-page="armada"><svg class="ic"><use href="#i-armada"/></svg><span>Armada</span></button>
+        <button class="nav-item" data-page="kas"><svg class="ic"><use href="#i-kas"/></svg><span>Buku kas</span></button>
+      </nav>
 
-        <!-- TAB 1: ANTRIAN PESANAN & VERIFIKASI RISIKO -->
-        <section id="tab-pesanan" class="tab-content active">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h2 style="font-size:14px; font-weight:800; color:var(--primary-dark); margin:0;">
-                    📋 Antrian Masuk & Verifikasi Profil Pelanggan (Risk Screening)
-                </h2>
-                <span id="order-queue-count" style="font-size:11.5px; font-weight:700; color:var(--text-secondary);">
-                    0 Calon Penyewa
-                </span>
-            </div>
+      <div class="sidebar-foot">
+        <div class="save-state" id="saveState"><span class="dot"></span><span>Tersimpan</span></div>
+        <button class="btn btn--secondary btn--block" id="btnSimpan"><svg class="ic"><use href="#i-simpan"/></svg>Simpan data<kbd>Ctrl S</kbd></button>
+        <button class="btn btn--ghost btn--block" id="btnMuat"><svg class="ic"><use href="#i-muat"/></svg>Muat data terakhir</button>
+      </div>
+    </aside>
 
-            <div id="order-list-container">
-                <!-- Rendered dynamically by app.js -->
-            </div>
-        </section>
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
 
-        <!-- TAB 2: JADWAL TIMELINE 7-HARI (GANTT VIEW) -->
-        <section id="tab-jadwal" class="tab-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h2 style="font-size:14px; font-weight:800; color:var(--primary-dark); margin:0;">
-                    📅 Jadwal Reservasi Armada 7-Hari (Gantt Schedule Grid)
-                </h2>
-                <span style="font-size:11px; color:var(--text-muted);">Visualisasi Collision-Free Rental</span>
-            </div>
-
-            <div class="gantt-table-card">
-                <div class="gantt-grid" id="gantt-grid-container">
-                    <!-- Rendered by app.js -->
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 3: KATALOG ARMADA & UPGRADE DOSSIER -->
-        <section id="tab-armada" class="tab-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h2 style="font-size:14px; font-weight:800; color:var(--primary-dark); margin:0;">
-                    🚗 Katalog & Manajemen Armada Garasi
-                </h2>
-                <button class="btn-action btn-accept" onclick="openBeliModal()">
-                    + Beli Armada Baru
-                </button>
-            </div>
-
-            <div class="fleet-grid" id="fleet-list-container">
-                <!-- Rendered by app.js -->
-            </div>
-        </section>
-
-        <!-- TAB 4: PENGEMBANGAN USAHA & LAPORAN KAS -->
-        <section id="tab-usaha" class="tab-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h2 style="font-size:14px; font-weight:800; color:var(--primary-dark); margin:0;">
-                    💼 Pengembangan Usaha, Fasilitas & Arus Kas
-                </h2>
-            </div>
-
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin-bottom:14px;">
-                <!-- Upgrade Garasi -->
-                <div class="stat-pill-card">
-                    <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">🏗️ Perluas Garasi (+4 Bay)</div>
-                    <div style="font-size:11px; color:var(--text-secondary); margin:4px 0;">Sewa Lahan Tambahan: <strong>Rp 15.000.000</strong></div>
-                    <button class="btn-action btn-accept" style="width:100%; font-size:11.5px;" onclick="actionPerluasGarasi()">+ Tambah 4 Bay Slot</button>
-                </div>
-
-                <!-- Rekrut Supir -->
-                <div class="stat-pill-card">
-                    <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">👨✈️ Rekrut Supir Tetap</div>
-                    <div style="font-size:11px; color:var(--text-secondary); margin:4px 0;">Biaya Rekrutmen & Lisensi: <strong>Rp 1.000.000</strong></div>
-                    <button class="btn-action btn-accept" style="width:100%; font-size:11.5px;" onclick="actionRekrutSupir()">Rekrut Supir Baru</button>
-                </div>
-
-                <!-- Badan Hukum CV -->
-                <div class="stat-pill-card" id="card-cv">
-                    <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">🏢 Badan Hukum CV Resmi</div>
-                    <div style="font-size:11px; color:var(--text-secondary); margin:4px 0;">Biaya Akta Notaris & NIB: <strong>Rp 15.000.000</strong></div>
-                    <button id="btn-upgrade-cv" class="btn-action btn-accept" style="width:100%; font-size:11.5px;" onclick="actionUpgradeCV()">Daftarkan CV</button>
-                </div>
-
-                <!-- Keanggotaan Asosiasi Rental -->
-                <div class="stat-pill-card" id="card-asosiasi">
-                    <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">🛡️ Keanggotaan Asosiasi Rental</div>
-                    <div style="font-size:11px; color:var(--text-secondary); margin:4px 0;">Iuran Asosiasi (Cek Blacklist): <strong>Rp 5.000.000</strong></div>
-                    <button id="btn-upgrade-asos" class="btn-action btn-accept" style="width:100%; font-size:11.5px;" onclick="actionUpgradeAsosiasi()">Gabung Asosiasi</button>
-                </div>
-
-                <!-- Bengkel & Mekanik In-House -->
-                <div class="stat-pill-card" id="card-bengkel">
-                    <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">🔧 Bengkel & Mekanik In-House</div>
-                    <div style="font-size:11px; color:var(--text-secondary); margin:4px 0;">Alat & Gaji Mekanik: <strong>Rp 8.000.000</strong> (Diskon Servis 50%)</div>
-                    <button id="btn-upgrade-mech" class="btn-action btn-accept" style="width:100%; font-size:11.5px;" onclick="actionUpgradeBengkel()">Buka Bengkel Sendiri</button>
-                </div>
-
-                <!-- Cuci Mobil In-House -->
-                <div class="stat-pill-card" id="card-carwash">
-                    <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">🚿 Cuci Mobil & Detailing In-House</div>
-                    <div style="font-size:11px; color:var(--text-secondary); margin:4px 0;">Fasilitas Steam Wash: <strong>Rp 6.000.000</strong> (Turnaround Cepat)</div>
-                    <button id="btn-upgrade-wash" class="btn-action btn-accept" style="width:100%; font-size:11.5px;" onclick="actionUpgradeCarWash()">Pasang Car Wash</button>
-                </div>
-
-                <!-- Iklan Digital -->
-                <div class="stat-pill-card" id="card-iklan">
-                    <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">📢 Kampanye Iklan Digital</div>
-                    <div id="desc-iklan" style="font-size:11px; color:var(--text-secondary); margin:4px 0;">Tingkatkan order masuk dengan iklan medsos</div>
-                    <button id="btn-upgrade-iklan" class="btn-action btn-accept" style="width:100%; font-size:11.5px;" onclick="actionUpgradeIklan()">Pasang Iklan</button>
-                </div>
-            </div>
-
-            <!-- Buku Kas Transaksi -->
-            <div class="stat-pill-card">
-                <div style="font-size:13px; font-weight:800; color:var(--primary-dark); margin-bottom:10px;">
-                    📊 Riwayat Pembukuan Arus Kas (Audit Trail P1-P4)
-                </div>
-                <div id="transaksi-list-container" style="font-size:11.5px;">
-                    <!-- Rendered by app.js -->
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 5: SISTEM, FILE P12 & KREDENSIAL -->
-        <section id="tab-sistem" class="tab-content">
-            <div class="stat-pill-card" style="margin-bottom:14px;">
-                <div style="font-size:13px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">
-                    💾 Persistensi Penyimpanan File (Modul P12)
-                </div>
-                <p style="font-size:12px; color:var(--text-secondary); margin:0 0 10px 0;">
-                    Simpan state armada, kas, dan waktu operasional ke file flat berpemisah pipa (<code>data/gamestate.txt</code>).
-                </p>
-                <div style="display:flex; gap:8px;">
-                    <button class="btn-action btn-accept" onclick="actionSimpanGame()">
-                        💾 Simpan Game ke File (P12)
-                    </button>
-                    <button class="btn-action btn-mitigate" onclick="actionMuatGame()">
-                        📂 Muat Ulang Game dari File
-                    </button>
-                </div>
-            </div>
-
-            <!-- Author & Academic Info -->
-            <div class="stat-pill-card">
-                <div style="font-size:13px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">
-                    🎓 Identitas Pengembang Capstone PBO
-                </div>
-                <div style="font-size:12px; line-height:1.6; color:var(--text-secondary);">
-                    <strong>Nama Mahasiswa:</strong> M. Davana Yudista Firdausy<br/>
-                    <strong>NRP:</strong> 3125522002<br/>
-                    <strong>Program Studi / Kelas:</strong> A D3 Teknik Informatika<br/>
-                    <strong>Institusi:</strong> Politeknik Elektronika Negeri Surabaya (PENS PSDKU Sumenep)<br/>
-                    <strong>Topik Tugas Akhir:</strong> Indonesian Car Rental Tycoon Simulation (P1–P15 Full Integration)
-                </div>
-            </div>
-        </section>
-
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-head">
+        <h2 id="modalTitle"></h2>
+        <button class="icon-btn" data-close aria-label="Tutup"><svg class="ic"><use href="#i-tutup"/></svg></button>
+      </header>
+      <div class="modal-body" id="modalBody"></div>
     </div>
+  </div>
 
-    <!-- 4. FLOATING BOTTOM DOCK NAVIGATION -->
-    <nav class="bottom-dock">
-        <button class="dock-btn active" id="dock-btn-pesanan" onclick="switchNavTab('pesanan')">
-            📋 Pesanan <span class="dock-badge" id="dock-badge-order">0</span>
-        </button>
-        <button class="dock-btn" id="dock-btn-jadwal" onclick="switchNavTab('jadwal')">
-            📅 Jadwal
-        </button>
-        <button class="dock-btn" id="dock-btn-armada" onclick="switchNavTab('armada')">
-            🚗 Armada
-        </button>
-        <button class="dock-btn" id="dock-btn-usaha" onclick="switchNavTab('usaha')">
-            💼 Usaha
-        </button>
-        <button class="dock-btn" id="dock-btn-sistem" onclick="switchNavTab('sistem')">
-            ⚙️ Sistem
-        </button>
-    </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <!-- 5. MODAL KRISIS PENGGELAPAN MOBIL (BRANCHING CRISIS ENGINE) -->
-    <div id="modal-krisis" class="modal-overlay">
-        <div class="modal-card">
-            <h3 class="modal-title">🚨 DARURAT: MOBIL DIBAWA KABUR / DIGELAPKAN!</h3>
-            <p id="krisis-desc-text" style="font-size:12px; color:var(--text-secondary); line-height:1.5;">
-                Penyewa tidak kunjung mengembalikan armada dan koordinat GPS menunjukkan unit bergerak ke luar zona aman!
-            </p>
-
-            <!-- Status Card Result (Green/Amber notification inside modal) -->
-            <div id="krisis-status-card" style="display:none; padding:12px; border-radius:10px; font-size:12px; font-weight:700; margin:10px 0; line-height:1.4;"></div>
-
-            <!-- Primary Action: 1. Telepon Penyewa -->
-            <div id="krisis-primary-action" style="margin-top:12px;">
-                <button class="btn-crisis-opt" onclick="resolveCrisis('telepon')" style="background:#fef3c7; border-color:#f59e0b; width:100%;">
-                    <span>📞 1. Telepon Nomor Penyewa</span>
-                    <span style="font-size:10px; color:var(--accent-amber); font-weight:800;">Langkah Pertama (Gratis)</span>
-                </button>
-            </div>
-
-            <!-- Secondary Crisis Action List (Escalations) -->
-            <div id="krisis-escalation-list" class="crisis-options-grid" style="display:none;">
-                <div style="font-size:11px; font-weight:800; color:var(--accent-red); margin-top:4px;">
-                    ⚠️ TINDAKAN ESKALASI PENYELAMATAN ASET:
-                </div>
-                <button class="btn-crisis-opt" id="btn-opt-cutoff" onclick="resolveCrisis('cutoff')" style="background:#ecfdf5; border-color:#10b981;">
-                    <span>⚡ 2. Matikan Mesin Remote & Kirim Tim Penjemput</span>
-                    <span style="font-size:10px; color:#059669; font-weight:800;">Wajib GPS (Garansi Kembali)</span>
-                </button>
-                <button class="btn-crisis-opt" onclick="resolveCrisis('polisi')">
-                    <span>👮 3. Lapor Polisi & Buat BAP</span>
-                    <span style="font-size:10px; color:var(--accent-red); font-weight:700;">Biaya Rp 5.000.000</span>
-                </button>
-                <button class="btn-crisis-opt" onclick="resolveCrisis('akamsi')">
-                    <span>⚔️ 4. By One dengan Akamsi / Ormas</span>
-                    <span style="font-size:10px; color:var(--accent-amber); font-weight:700;">Mediasi Lapangan (Tebusan)</span>
-                </button>
-                <button class="btn-crisis-opt" onclick="resolveCrisis('ikhlas')">
-                    <span>🕊️ 5. Ikhlas Total (Write-Off Aset)</span>
-                    <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Hapus dari Pembukuan</span>
-                </button>
-            </div>
-
-            <!-- Close button when crisis resolved -->
-            <div id="krisis-close-btn-container" style="display:none; margin-top:14px;">
-                <button class="btn-action btn-accept" style="width:100%; font-size:12.5px; padding:10px;" onclick="closeCrisisModal()">
-                    ✓ Selesai & Lanjutkan Operasional
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 6. MODAL BELI ARMADA BARU / BURSA BEKAS -->
-    <div id="modal-beli" class="modal-overlay">
-        <div class="modal-card" style="border-color:var(--border-subtle);">
-            <h3 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin:0 0 12px 0;">
-                🚗 Showroom Armada Garasi
-            </h3>
-
-            <!-- Opsi Baru vs Bursa Bekas -->
-            <div style="display:flex; gap:10px; margin-bottom:12px;">
-                <label style="flex:1; cursor:pointer; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:12px; font-weight:700; display:flex; align-items:center; gap:6px;">
-                    <input type="radio" name="beli-tipe" value="baru" checked onchange="updateBeliPreset()">
-                    <span>✨ Unit Baru (100% Mulus)</span>
-                </label>
-                <label style="flex:1; cursor:pointer; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:12px; font-weight:700; display:flex; align-items:center; gap:6px;">
-                    <input type="radio" name="beli-tipe" value="bekas" onchange="updateBeliPreset()">
-                    <span>🏷️ Bursa Bekas (Diskon 60%)</span>
-                </label>
-            </div>
-
-            <div style="font-size:12px; margin-bottom:12px;">
-                <label style="font-weight:700;">Kategori Mobil:</label>
-                <select id="beli-kategori" style="width:100%; padding:8px; border-radius:8px; border:1px solid #cbd5e1; margin-top:4px;" onchange="updateBeliPreset()">
-                    <option value="LCGC">LCGC (Sigra / Ayla) - Rp 145 jt | Tarif Rp 350 rb/hr</option>
-                    <option value="KELUARGA" selected>Keluarga (Avanza / Xpander) - Rp 265 jt | Tarif Rp 550 rb/hr</option>
-                    <option value="MEDIUM_SUV">Medium SUV (Innova Reborn) - Rp 460 jt | Tarif Rp 900 rb/hr</option>
-                    <option value="MEWAH_VIP">Mewah VIP (Alphard Luxury) - Rp 1,4 M | Tarif Rp 2,8 jt/hr</option>
-                </select>
-            </div>
-            <div style="font-size:12px; margin-bottom:12px;">
-                <label style="font-weight:700;">Plat Nomor (Immutable):</label>
-                <input type="text" id="beli-plat" style="width:100%; padding:8px; border-radius:8px; border:1px solid #cbd5e1; margin-top:4px;" placeholder="Contoh: M 4455 SM">
-            </div>
-            <div style="font-size:12px; margin-bottom:12px;">
-                <label style="font-weight:700;">Merk & Model:</label>
-                <input type="text" id="beli-merk" style="width:100%; padding:8px; border-radius:8px; border:1px solid #cbd5e1; margin-top:4px;" value="Toyota All New Avanza">
-            </div>
-            <div id="beli-price-preview" style="font-size:12px; font-weight:800; color:var(--primary-dark); margin-bottom:14px; background:var(--primary-soft); padding:8px 12px; border-radius:8px;">
-                Harga Beli: Rp 265.000.000
-            </div>
-            <div style="display:flex; justify-content:flex-end; gap:8px;">
-                <button class="btn-action btn-mitigate" onclick="closeBeliModal()">Batal</button>
-                <button class="btn-action btn-accept" onclick="submitBeliMobil()">Konfirmasi Beli Unit</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 7. BOTTOM SHEET MODAL: PILIH UNIT (IN-GAME DISPATCH WITH COLLISION TIMELINE) -->
-    <div id="sheet-pick-car" class="bottom-sheet-overlay">
-        <div class="bottom-sheet-card">
-            <div class="sheet-grab"></div>
-            <div class="sheet-header">
-                <h3 class="sheet-title">Pilih unit</h3>
-                <p class="sheet-lead">Kotak putus-putus = jadwal yang diminta. Unit harus kosong di situ.</p>
-                <div id="sheet-order-context" class="sheet-context-chip"></div>
-            </div>
-            <div id="sheet-cars-list" class="sheet-cars-list">
-                <!-- Dynamically populated per vehicle -->
-            </div>
-            <button class="btn-sheet-close" onclick="closePickCarModal()">Tutup</button>
-        </div>
-    </div>
-
-    <!-- Toast Alert -->
-    <div id="toast-box"></div>
-
-    <script src="app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
-

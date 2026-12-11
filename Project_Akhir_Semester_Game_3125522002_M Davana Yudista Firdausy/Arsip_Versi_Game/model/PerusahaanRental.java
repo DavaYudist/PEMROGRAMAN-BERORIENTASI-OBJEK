@@ -24,6 +24,7 @@ public class PerusahaanRental implements Serializable {
 
     private int kapasitasGarasi; // Jumlah slot bay tersedia
     private int jumlahSupir;     // Jumlah supir tetap yang direkrut
+    private double ratingGarasi = 4.5; // Reputasi & rating garasi (1.0 - 5.0)
 
     // Fasilitas & Legalitas Usaha (Taploka In-Game Mechanics)
     private boolean isBadanUsahaCV;     // CV_COST = 15jt
@@ -169,22 +170,23 @@ public class PerusahaanRental implements Serializable {
         }
 
         double hargaDiskonBekas = hargaBeli * 0.60; // 60% harga baru (Bursa Mobil Bekas)
-        kas.kurangiPengeluaran(hargaDiskonBekas, "Beli Unit Bekas: " + merk + " [" + plat + "]");
+        String merkBekas = merk.contains("(Bekas)") ? merk : merk + " (Bekas)";
+        kas.kurangiPengeluaran(hargaDiskonBekas, "Beli Unit Bekas: " + merkBekas + " [" + plat + "]");
 
         Kendaraan bekas;
         switch (kategori.toUpperCase()) {
             case "LCGC":
-                bekas = new MobilLCGC(plat, merk + " (Bekas)", hargaDiskonBekas, tarifHarian, 0);
+                bekas = new MobilLCGC(plat, merkBekas, hargaDiskonBekas, tarifHarian, 0);
                 break;
             case "MEDIUM_SUV":
-                bekas = new MobilMediumSUV(plat, merk + " (Bekas)", hargaDiskonBekas, tarifHarian, 0);
+                bekas = new MobilMediumSUV(plat, merkBekas, hargaDiskonBekas, tarifHarian, 0);
                 break;
             case "MEWAH_VIP":
-                bekas = new MobilMewah(plat, merk + " (Bekas)", hargaDiskonBekas, tarifHarian, 0);
+                bekas = new MobilMewah(plat, merkBekas, hargaDiskonBekas, tarifHarian, 0);
                 break;
             case "KELUARGA":
             default:
-                bekas = new MobilKeluarga(plat, merk + " (Bekas)", hargaDiskonBekas, tarifHarian, 0);
+                bekas = new MobilKeluarga(plat, merkBekas, hargaDiskonBekas, tarifHarian, 0);
                 break;
         }
 
@@ -267,6 +269,28 @@ public class PerusahaanRental implements Serializable {
         this.jumlahSupir++;
     }
 
+    public synchronized double jualMobil(String plat) {
+        Kendaraan k = findKendaraan(plat);
+        if (k == null) {
+            throw new IllegalArgumentException("Kendaraan plat " + plat + " tidak ditemukan di armada.");
+        }
+        if (armada.size() <= 1) {
+            throw new IllegalStateException("Unit terakhir tidak bisa dijual. Garasi minimal punya 1 unit.");
+        }
+        if (k.getStatusSewa() != Kendaraan.StatusSewa.SIAP) {
+            throw new IllegalStateException("Kendaraan " + k.getPlatNomor() + " hanya dapat dijual saat berstatus SIAP (Status saat ini: " + k.getStatusSewa() + ").");
+        }
+
+        double nilaiJual = Math.round(k.getHargaBeliRealistis() * (k.getKondisiMesin() / 100.0) * 0.70);
+        hapusKendaraan(k.getPlatNomor());
+        kas.tambahPemasukan(nilaiJual, "Penjualan Unit Armada [" + k.getPlatNomor() + "]");
+        return nilaiJual;
+    }
+
+    public synchronized void ubahRating(double delta) {
+        this.ratingGarasi = Math.max(1.0, Math.min(5.0, this.ratingGarasi + delta));
+    }
+
     // ==========================================================
     // ALOKASI UNIT & TIMELINE COLLISION CHECK (DIRECTIVE 2 & 3)
     // ==========================================================
@@ -341,6 +365,45 @@ public class PerusahaanRental implements Serializable {
         }
     }
 
+    // Savegame Synchronization Setters & Helpers
+    public synchronized void setNamaGarasi(String namaGarasi) {
+        if (namaGarasi != null && !namaGarasi.trim().isEmpty()) {
+            this.namaGarasi = namaGarasi.trim();
+        }
+    }
+
+    public synchronized void setKapasitasGarasi(int kapasitasGarasi) {
+        this.kapasitasGarasi = Math.max(1, kapasitasGarasi);
+    }
+
+    public synchronized void setJumlahSupir(int jumlahSupir) {
+        this.jumlahSupir = Math.max(0, jumlahSupir);
+    }
+
+    public synchronized void setFasilitasFlags(boolean cv, boolean asos, boolean mech, boolean wash, int levelIklan) {
+        this.isBadanUsahaCV = cv;
+        this.isMemberAsosiasi = asos;
+        this.isBengkelMekanik = mech;
+        this.isCarWashInhouse = wash;
+        this.levelIklan = Math.max(0, Math.min(3, levelIklan));
+    }
+
+    public synchronized void setEventState(EventMusiman eventAktif, int sisaHariEvent) {
+        this.eventAktif = (eventAktif != null) ? eventAktif : EventMusiman.NORMAL;
+        this.sisaHariEvent = Math.max(0, sisaHariEvent);
+    }
+
+    public synchronized void clearArmadaForLoad() {
+        this.armada.clear();
+        this.mapArmada.clear();
+    }
+
+    public synchronized void tambahKendaraanFromLoad(Kendaraan k) {
+        if (k != null && !mapArmada.containsKey(k.getPlatNomor())) {
+            tambahKendaraanInternal(k);
+        }
+    }
+
     // Getters
     public String getNamaGarasi() { return namaGarasi; }
     public KasPerusahaan getKas() { return kas; }
@@ -356,6 +419,7 @@ public class PerusahaanRental implements Serializable {
     public int getLevelIklan() { return levelIklan; }
     public EventMusiman getEventAktif() { return eventAktif; }
     public int getSisaHariEvent() { return sisaHariEvent; }
+    public double getRatingGarasi() { return ratingGarasi; }
 
     public String getArmadaJson() {
         StringBuilder sb = new StringBuilder("[");
@@ -371,16 +435,22 @@ public class PerusahaanRental implements Serializable {
         ManajerPesanan.EventKrisis krisis = manajerPesanan.getKrisisAktif();
         String krisisJson = (krisis != null) ? krisis.toJson() : "null";
 
+        double totalPemasukan = kas.getTotalPemasukan();
+        double totalPengeluaran = kas.getTotalPengeluaran();
+        double labaBersih = totalPemasukan - totalPengeluaran;
+
         return String.format(Locale.US,
             "{\"namaGarasi\":\"%s\",\"saldo\":%.0f,\"saldoFormatted\":\"%s\",\"kapasitas\":%d," +
-            "\"totalArmada\":%d,\"jumlahSupir\":%d,\"waktu\":%s,\"krisis\":%s," +
+            "\"totalArmada\":%d,\"jumlahSupir\":%d,\"ratingGarasi\":%.1f,\"waktu\":%s,\"krisis\":%s," +
             "\"cv\":%b,\"asos\":%b,\"mech\":%b,\"wash\":%b,\"iklan\":%d," +
             "\"event\":\"%s\",\"eventJudul\":\"%s\",\"sisaEvent\":%d," +
+            "\"statistik\":{\"pemasukan\":%.0f,\"pengeluaran\":%.0f,\"labaBersih\":%.0f,\"sewaSelesai\":%d,\"krisis\":%d}," +
             "\"armada\":%s,\"pesanan\":%s,\"sesiSewa\":%s,\"transaksi\":%s}",
-            namaGarasi, kas.getSaldo(), kas.getSaldoFormatted(), kapasitasGarasi,
-            armada.size(), jumlahSupir, waktu.toJson(), krisisJson,
+            PesananMasuk.escapeJson(namaGarasi), kas.getSaldo(), PesananMasuk.escapeJson(kas.getSaldoFormatted()), kapasitasGarasi,
+            armada.size(), jumlahSupir, ratingGarasi, waktu.toJson(), krisisJson,
             isBadanUsahaCV, isMemberAsosiasi, isBengkelMekanik, isCarWashInhouse, levelIklan,
-            eventAktif.name(), eventAktif.judul, sisaHariEvent,
+            eventAktif.name(), PesananMasuk.escapeJson(eventAktif.judul), sisaHariEvent,
+            totalPemasukan, totalPengeluaran, labaBersih, manajerPesanan.getTotalSewaSelesai(), manajerPesanan.getTotalKrisis(),
             getArmadaJson(), manajerPesanan.getAntrianJson(),
             manajerPesanan.getSesiSewaJson(), kas.getRiwayatJson(10));
     }

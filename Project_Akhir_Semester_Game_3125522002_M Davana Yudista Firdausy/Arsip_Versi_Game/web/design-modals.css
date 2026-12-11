@@ -1,0 +1,507 @@
+/* ==========================================================================
+   FLEETSUMENEP TYCOON — OVERLAYS
+   Modals, crisis flow, buy form, dispatch sheet, toast
+   Loaded after design-components.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SHARED MODAL
+   -------------------------------------------------------------------------- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 20, 18, 0.48);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    padding: 16px;
+    animation: overlayIn var(--t-menu) var(--ease);
+}
+#modal-confirm { z-index: 25000; }
+
+.modal-card {
+    background: var(--surface);
+    border-radius: var(--r-panel);
+    max-width: 520px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: var(--sh-modal), 0 0 0 1px var(--line);
+    animation: modalIn var(--t-enter) var(--ease);
+}
+.modal-card.is-narrow { max-width: 420px; }
+
+@keyframes overlayIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes modalIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-card::-webkit-scrollbar,
+.bottom-sheet-card::-webkit-scrollbar { width: 6px; }
+.modal-card::-webkit-scrollbar-thumb,
+.bottom-sheet-card::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+
+.modal-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.modal-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-ctl);
+    background: var(--raised);
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.modal-icon.is-danger { background: var(--danger-soft); color: var(--danger); }
+
+.modal-title {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0;
+}
+.modal-text {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--ink-2);
+    margin: 4px 0 0;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 24px;
+}
+.modal-footer .btn-action { height: 40px; padding: 0 18px; }
+
+/* --------------------------------------------------------------------------
+   2. CRISIS FLOW
+   -------------------------------------------------------------------------- */
+.crisis-status {
+    display: none;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-radius: var(--r-ctl);
+    font-size: 13px;
+    line-height: 20px;
+    background: var(--raised);
+    color: var(--ink);
+    border-left: 3px solid var(--ink-3);
+    animation: modalIn var(--t-menu) var(--ease);
+}
+.crisis-status.is-ok { background: var(--ok-soft); border-left-color: var(--ok); }
+.crisis-status.is-bad { background: var(--danger-soft); border-left-color: var(--danger); }
+.crisis-status.is-warn { background: var(--warn-soft); border-left-color: #d08a1c; }
+
+.crisis-step-label {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin: 0 0 8px;
+}
+
+.crisis-options-grid {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn-crisis-opt {
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 16px;
+    border-radius: var(--r-ctl);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.btn-crisis-opt:hover { background: var(--raised); border-color: rgba(23, 26, 24, 0.22); }
+.btn-crisis-opt:active { transform: scale(0.99); }
+.btn-crisis-opt > .i { color: var(--ink-3); width: 18px; height: 18px; }
+.btn-crisis-opt .opt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.btn-crisis-opt .opt-title { font-size: 14px; line-height: 20px; font-weight: 500; }
+.btn-crisis-opt .opt-meta { font-size: 12px; line-height: 16px; color: var(--ink-3); }
+.btn-crisis-opt .opt-cost {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.btn-crisis-opt.is-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+.btn-crisis-opt.is-primary:hover { background: var(--accent-strong); }
+.btn-crisis-opt.is-primary > .i,
+.btn-crisis-opt.is-primary .opt-meta,
+.btn-crisis-opt.is-primary .opt-cost { color: rgba(255, 255, 255, 0.8); }
+
+.btn-crisis-opt.is-recommended { border-color: rgba(4, 120, 87, 0.45); }
+.btn-crisis-opt.is-recommended .opt-cost { color: var(--accent); }
+
+#krisis-close-btn-container { display: none; margin-top: 8px; }
+#krisis-close-btn-container .btn-action { height: 44px; }
+
+/* --------------------------------------------------------------------------
+   3. BUY FORM
+   -------------------------------------------------------------------------- */
+.form-field { margin-bottom: 16px; }
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+}
+.form-hint { font-weight: 400; color: var(--ink-3); }
+
+.form-control {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--r-ctl);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.form-control:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.16);
+}
+.form-control.mono { font-family: var(--mono); letter-spacing: 0.04em; }
+
+.choice-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.choice-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px 12px 40px;
+    border-radius: var(--r-ctl);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+.choice-card:hover { background: var(--raised); }
+.choice-card input {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+}
+.choice-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+.choice-meta { font-size: 12px; color: var(--ink-3); }
+.choice-card.is-checked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.price-preview {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: var(--r-ctl);
+    background: var(--raised);
+    font-size: 13px;
+    color: var(--ink-2);
+}
+.price-preview strong {
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   4. DISPATCH SHEET (Pilih unit)
+   -------------------------------------------------------------------------- */
+.bottom-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 20, 18, 0.48);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 20000;
+}
+.bottom-sheet-overlay.on {
+    display: flex;
+    animation: overlayIn var(--t-menu) var(--ease);
+}
+
+.bottom-sheet-card {
+    background: var(--surface);
+    width: 100%;
+    max-width: 640px;
+    max-height: 86vh;
+    border-radius: 20px 20px 0 0;
+    padding: 8px 24px 24px;
+    box-shadow: 0 -12px 32px rgba(16, 24, 20, 0.14);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    animation: sheetUp var(--t-enter) var(--ease);
+}
+@keyframes sheetUp {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.sheet-grab {
+    width: 40px;
+    height: 4px;
+    background: var(--line-strong);
+    border-radius: 2px;
+    margin: 4px auto 16px;
+    flex-shrink: 0;
+}
+.sheet-header { margin-bottom: 16px; }
+.sheet-title {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0;
+}
+.sheet-lead {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin: 4px 0 12px;
+}
+.sheet-context-chip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 12px 16px;
+    border-radius: var(--r-ctl);
+    background: var(--raised);
+    font-size: 13px;
+    color: var(--ink-3);
+}
+.sheet-context-chip strong { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.sheet-cars-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.car-pick-opt {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-card);
+    padding: 12px 16px 12px 12px;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.car-pick-opt.clickable:hover { border-color: var(--accent); background: #fbfdfc; }
+.car-pick-opt.clickable:active { transform: scale(0.99); }
+.car-pick-opt.dis { cursor: not-allowed; background: var(--bg); border-color: var(--line); }
+.car-pick-opt.dis .car-thumb-box,
+.car-pick-opt.dis .car-pick-header { opacity: 0.6; }
+
+.car-thumb-box {
+    width: 64px;
+    height: 48px;
+    background: var(--raised);
+    border-radius: var(--r-ctl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.car-thumb-svg { width: 48px; height: 32px; }
+
+.car-pick-info { flex: 1; min-width: 0; }
+.car-pick-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.car-pick-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.car-pick-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+}
+.car-pick-sub .state { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.car-pick-sub .state.is-bad { color: var(--danger); }
+
+.badge-upgrade {
+    font-size: 12px;
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+/* Mini 7-day track */
+.mini-track {
+    position: relative;
+    height: 24px;
+    background-color: var(--raised);
+    background-image: linear-gradient(90deg, transparent calc(100% - 1px), var(--line-strong) calc(100% - 1px));
+    background-size: calc(100% / 7) 100%;
+    border-radius: var(--r-sm);
+    overflow: hidden;
+}
+.track-blk {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.track-blk.solid { background: var(--ink-2); color: #ffffff; }
+.track-blk.want {
+    border: 1.5px dashed var(--accent);
+    background: rgba(4, 120, 87, 0.1);
+    color: var(--accent-strong);
+    z-index: 5;
+}
+.track-blk.clash {
+    border-color: var(--danger);
+    background: rgba(194, 47, 47, 0.1);
+    color: var(--danger);
+}
+.mini-track-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.btn-sheet-close {
+    height: 44px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-ctl);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    width: 100%;
+    flex-shrink: 0;
+    transition: background-color var(--t-fast) var(--ease);
+}
+.btn-sheet-close:hover { background: var(--raised); }
+
+/* --------------------------------------------------------------------------
+   5. TOAST
+   -------------------------------------------------------------------------- */
+#toast-box {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    max-width: min(400px, calc(100vw - 32px));
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-ctl);
+    padding: 12px 16px 12px 36px;
+    box-shadow: var(--sh-float);
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--ink);
+    display: none;
+    z-index: 26000;
+    animation: toastIn var(--t-menu) var(--ease);
+}
+#toast-box::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 19px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink-3);
+}
+#toast-box.toast-success::before { background: var(--ok); }
+#toast-box.toast-error::before { background: var(--danger); }
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+    .modal-overlay { padding: 12px; }
+    .modal-card { padding: 20px 16px; }
+    .choice-row { grid-template-columns: 1fr; }
+    .modal-footer { flex-direction: column-reverse; }
+    .modal-footer .btn-action { width: 100%; }
+    .bottom-sheet-card { padding: 8px 16px 20px; }
+    .car-pick-opt { gap: 12px; }
+    .car-thumb-box { width: 48px; height: 40px; }
+    .car-thumb-svg { width: 36px; height: 24px; }
+    #toast-box { top: auto; bottom: 80px; left: 16px; right: 16px; max-width: none; }
+}

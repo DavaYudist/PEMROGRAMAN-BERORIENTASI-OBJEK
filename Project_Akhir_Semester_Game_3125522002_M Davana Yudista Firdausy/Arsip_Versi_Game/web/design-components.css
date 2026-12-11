@@ -1,0 +1,603 @@
+/* ==========================================================================
+   FLEETSUMENEP TYCOON — CONTENT COMPONENTS
+   Orders + risk meter, Gantt schedule, fleet cards, business, ledger
+   Loaded after style.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Signature: Indonesian black license plate
+   -------------------------------------------------------------------------- */
+.plate,
+.fleet-plat,
+.badge-plate {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    background: #1b1d1c;
+    border-radius: 5px;
+    padding: 4px 8px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    white-space: nowrap;
+}
+
+/* Quiet signal chip: dot + text */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--r-sm);
+    background: var(--raised);
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+.chip.is-locked { color: var(--ink-3); }
+.chip .i { width: 12px; height: 12px; vertical-align: 0; color: var(--ink-3); }
+
+/* --------------------------------------------------------------------------
+   1. ORDER CARDS
+   -------------------------------------------------------------------------- */
+#order-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.order-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: 20px;
+    box-shadow: var(--sh-1);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    grid-template-areas:
+        "main risk"
+        "signals signals"
+        "actions actions";
+    column-gap: 24px;
+    transition: border-color var(--t-fast) var(--ease);
+}
+.order-card:hover { border-color: var(--line-strong); }
+
+.order-main { grid-area: main; min-width: 0; }
+
+.order-renter {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.order-purpose {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--ink-2);
+    margin-top: 2px;
+}
+
+.order-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--ink-3);
+}
+.order-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.order-meta strong { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Moment: risk meter */
+.risk-meter { grid-area: risk; align-self: start; }
+.risk-meter-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+}
+.risk-meter-label { font-size: 12px; color: var(--ink-3); }
+.risk-meter-val {
+    font-size: 24px;
+    line-height: 28px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+.risk-meter-val small { font-size: 13px; font-weight: 400; color: var(--ink-3); margin-left: 2px; }
+.risk-track {
+    position: relative;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--sunken);
+    overflow: hidden;
+}
+.risk-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 3px;
+    background: var(--ok);
+    transform-origin: left center;
+}
+@keyframes meterGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+.risk-level {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--ink-2);
+}
+.risk-meter.is-warn .risk-fill { background: #d08a1c; }
+.risk-meter.is-warn .risk-meter-val { color: var(--warn); }
+.risk-meter.is-danger .risk-fill { background: var(--danger); }
+.risk-meter.is-danger .risk-meter-val { color: var(--danger); }
+
+.risk-tags {
+    grid-area: signals;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 16px 0 0;
+}
+
+.order-actions {
+    grid-area: actions;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+.order-actions .spacer { flex: 1; }
+.order-actions .effect {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+}
+
+/* --------------------------------------------------------------------------
+   2. GANTT SCHEDULE (moment: rentals as continuous bars)
+   -------------------------------------------------------------------------- */
+.gantt-table-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: 8px 20px 20px;
+    box-shadow: var(--sh-1);
+    overflow-x: auto;
+}
+
+.gantt-grid {
+    display: grid;
+    grid-template-columns: 220px repeat(7, minmax(96px, 1fr));
+    min-width: 900px;
+    align-items: stretch;
+}
+
+.gantt-col-header {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ink-3);
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.gantt-col-header strong {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+.gantt-col-header.is-first { padding-left: 0; justify-content: flex-end; }
+.gantt-col-header.is-today strong { color: var(--accent); }
+.gantt-col-header.is-today { box-shadow: inset 0 -2px 0 var(--accent); }
+
+.gantt-car-cell {
+    padding: 12px 12px 12px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+    min-width: 0;
+}
+.gantt-car-cell .car-name {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ink-2);
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gantt-block-cell {
+    min-height: 64px;
+    border-bottom: 1px solid var(--line);
+    border-left: 1px dashed var(--line);
+    display: flex;
+    align-items: center;
+    padding: 8px 4px;
+    min-width: 0;
+}
+.gantt-block-cell.is-today { background: rgba(4, 120, 87, 0.03); }
+
+.gantt-pill-rented,
+.gantt-bar {
+    width: 100%;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--brand-dark);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 12px;
+    min-width: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transform-origin: left center;
+}
+@keyframes barGrow {
+    from { opacity: 0; transform: scaleX(0.92); }
+    to { opacity: 1; transform: scaleX(1); }
+}
+.gantt-bar .bar-title {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.gantt-bar .bar-sub {
+    font-size: 11px;
+    line-height: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.gantt-bar.is-servis {
+    background: var(--warn-soft);
+    color: var(--warn);
+    box-shadow: inset 0 0 0 1px rgba(161, 92, 7, 0.18);
+}
+.gantt-bar.is-hilang {
+    background: var(--danger-soft);
+    color: var(--danger);
+    box-shadow: inset 0 0 0 1px rgba(194, 47, 47, 0.18);
+}
+.gantt-bar.is-servis .bar-sub,
+.gantt-bar.is-hilang .bar-sub { color: inherit; opacity: 0.8; }
+
+.gantt-legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 12px;
+}
+.gantt-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.gantt-legend .sw { width: 12px; height: 8px; border-radius: 2px; background: var(--brand-dark); }
+.gantt-legend .sw.servis { background: var(--warn-soft); box-shadow: inset 0 0 0 1px rgba(161, 92, 7, 0.3); }
+.gantt-legend .sw.hilang { background: var(--danger-soft); box-shadow: inset 0 0 0 1px rgba(194, 47, 47, 0.3); }
+
+/* --------------------------------------------------------------------------
+   3. FLEET CARDS
+   -------------------------------------------------------------------------- */
+.fleet-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+@media (max-width: 960px) { .fleet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .fleet-grid { grid-template-columns: 1fr; } }
+
+.fleet-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: 20px;
+    box-shadow: var(--sh-1);
+    display: flex;
+    flex-direction: column;
+    transition: border-color var(--t-fast) var(--ease);
+}
+.fleet-card:hover { border-color: var(--line-strong); }
+
+.fleet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+.fleet-merk {
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 10px;
+}
+.fleet-sub {
+    font-size: 13px;
+    color: var(--ink-3);
+}
+
+.fleet-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    height: 24px;
+}
+
+.fleet-condition { margin-top: 20px; }
+.fleet-condition-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+}
+.fleet-condition-top strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.meter-bar-container {
+    width: 100%;
+    height: 6px;
+    background: var(--sunken);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.meter-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transform-origin: left center;
+}
+.meter-bar-fill.is-low { background: #d08a1c; }
+.meter-bar-fill.is-critical { background: var(--danger); }
+
+.spec-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    margin: 16px 0 0;
+}
+.spec-list dt {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ink-3);
+}
+.spec-list dd {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.gps-telemetry-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 8px 12px;
+    border-radius: var(--r-ctl);
+    background: var(--raised);
+    font-size: 12px;
+    color: var(--ink-2);
+}
+.gps-telemetry-box .coords { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.gps-telemetry-box .state { display: inline-flex; align-items: center; gap: 6px; }
+.gps-telemetry-box.cutoff { background: var(--danger-soft); color: var(--danger); }
+
+.fleet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 20px;
+}
+.fleet-actions .btn-action { flex: 1; padding: 0 10px; }
+
+/* --------------------------------------------------------------------------
+   4. BUSINESS (UPGRADES) + P&L + LEDGER
+   -------------------------------------------------------------------------- */
+.upgrade-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.upgrade-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: 20px;
+    box-shadow: var(--sh-1);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color var(--t-fast) var(--ease);
+}
+.upgrade-card:hover { border-color: var(--line-strong); }
+.upgrade-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.upgrade-head .i { color: var(--ink-3); }
+.upgrade-desc {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin: 4px 0 0;
+    min-height: 40px;
+}
+.upgrade-price {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin: 12px 0 16px;
+    font-variant-numeric: tabular-nums;
+}
+.upgrade-price strong { font-size: 18px; line-height: 24px; color: var(--ink); font-weight: 600; margin-right: 4px; }
+.upgrade-card .btn-action { margin-top: auto; }
+.upgrade-card.is-owned .upgrade-head .i { color: var(--accent); }
+
+.subsection-title {
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 12px;
+}
+
+.kpi-pnl-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.kpi-pnl-grid .stat-card .val { font-size: 22px; line-height: 28px; }
+.kpi-pnl-grid .val.pos { color: var(--ok); }
+.kpi-pnl-grid .val.neg { color: var(--danger); }
+
+/* Ledger */
+.ledger { padding: 8px 20px; }
+.ledger-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+.ledger-row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    min-height: 44px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+}
+.ledger-row:last-child { border-bottom: none; }
+.ledger-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-3);
+    font-size: 12px;
+}
+.ledger-desc { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ledger-amt {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--ink);
+}
+.ledger-amt.pos { color: var(--ok); }
+
+/* --------------------------------------------------------------------------
+   5. SYSTEM TAB
+   -------------------------------------------------------------------------- */
+.system-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+}
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.info-list { margin: 0; }
+.info-list > div {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+}
+.info-list > div:last-child { border-bottom: none; }
+.info-list dt { color: var(--ink-3); }
+.info-list dd { margin: 0; color: var(--ink); }
+
+code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--raised);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* Entrance motion only when a view is first shown or a new order arrives,
+   never on the periodic re-render from the simulation tick */
+.anim .risk-fill,
+.anim .meter-bar-fill,
+.order-card.is-new .risk-fill { animation: meterGrow 600ms var(--ease); }
+.anim .gantt-bar { animation: barGrow 480ms var(--ease); }
+.order-card.is-new { animation: tabEnter var(--t-enter) var(--ease); }
+
+/* --------------------------------------------------------------------------
+   6. EMPTY STATES
+   -------------------------------------------------------------------------- */
+.empty-state {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-card);
+    padding: 40px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.empty-state .i { width: 20px; height: 20px; color: var(--ink-3); margin-bottom: 8px; }
+.empty-state-title { font-size: 14px; font-weight: 500; color: var(--ink); margin: 0; }
+.empty-state-desc { font-size: 13px; color: var(--ink-3); margin: 0; max-width: 380px; }
+.empty-inline { padding: 24px 0; text-align: center; color: var(--ink-3); font-size: 13px; }
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+    .order-card {
+        grid-template-columns: 1fr;
+        grid-template-areas: "main" "risk" "signals" "actions";
+    }
+    .risk-meter { margin-top: 16px; }
+    .kpi-pnl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .system-grid { grid-template-columns: 1fr; }
+    .ledger-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .ledger-type { display: none; }
+}
+@media (max-width: 560px) {
+    .order-actions .spacer { display: none; }
+    .info-list > div { grid-template-columns: 1fr; gap: 2px; }
+}
