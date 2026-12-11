@@ -1,8 +1,8 @@
 package model.exception;
 
 /**
- * Exception saat alokasi armada baru atau pengembalian mobil
- * melebihi batas kapasitas slot parkir garasi yang tersedia.
+ * P10: Exception saat zona parkir yang dituju sudah penuh,
+ * misalnya menambah unit armada baru melebihi jumlah bay zona A.
  */
 public class GarasiPenuhException extends Exception {
     private final int kapasitasMaksimal;

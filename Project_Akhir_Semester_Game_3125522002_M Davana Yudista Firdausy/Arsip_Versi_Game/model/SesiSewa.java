@@ -56,7 +56,7 @@ public class SesiSewa implements Serializable {
         return String.format(Locale.US,
             "{\"id\":%d,\"plat\":\"%s\",\"penyewa\":\"%s\",\"hariMulai\":%d,\"jamMulai\":%d," +
             "\"durasiJam\":%d,\"hariSelesai\":%d,\"totalBiaya\":%.0f,\"sopir\":%b,\"selesai\":%b,\"kabur\":%b}",
-            id, platNomor, namaPenyewa.replace("\"", "\\\""), hariMulai, jamMulai,
+            id, PesananMasuk.escapeJson(platNomor), PesananMasuk.escapeJson(namaPenyewa), hariMulai, jamMulai,
             durasiJam, getHariSelesai(), totalBiaya, denganSopir, isSelesai, isDibawaKabur);
     }
 }

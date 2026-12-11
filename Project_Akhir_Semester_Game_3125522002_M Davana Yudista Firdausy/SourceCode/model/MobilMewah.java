@@ -1,34 +1,21 @@
 package model;
 
 /**
- * P5: Subclass Mobil Mewah VIP (Toyota Alphard, Vellfire, Hyundai Palisade).
- * Kelas premium untuk tamu VIP, pengantin, dan event khusus dengan margin sewa tertinggi.
+ * P5: Kelas premium (Toyota Alphard 2.5). Umumnya disewa untuk pernikahan dan tamu VIP.
+ * Denda per jam mengikuti pola tarif rental umum: Rp 50.000 untuk mesin di bawah 2.000 cc,
+ * Rp 75.000 untuk 2.000 cc ke atas. Tarif sopir dan biaya servis adalah contoh dan dapat disesuaikan.
  */
 public class MobilMewah extends Kendaraan {
-    private static final long serialVersionUID = 1L;
 
-    public MobilMewah(String platNomor, String merk, double hargaBeli, double tarifHarian, int odoMeterKm) {
-        super(platNomor, merk, hargaBeli, tarifHarian, odoMeterKm);
+    public MobilMewah(String platNomor, String merk, int tahun, double tarifHarian, int odometerKm) {
+        super(platNomor, merk, tahun, tarifHarian, odometerKm);
     }
 
-    @Override
-    public String getKategori() {
-        return "MEWAH_VIP";
-    }
-
-    @Override
-    public double getBiayaServisRutin() {
-        return 3500000.0;
-    }
-
-    @Override
-    public double hitungBiayaSewa(int durasiJam, boolean denganSopir) {
-        if (durasiJam <= 0) throw new IllegalArgumentException("Durasi sewa harus lebih dari 0 jam.");
-        double tarifPerJam = getTarifHarian() / 24.0;
-        double biayaMobil = tarifPerJam * durasiJam;
-        // Layanan supir VIP berseragam rapi
-        double biayaSopir = denganSopir ? (350000.0 / 24.0 * durasiJam) : 0.0;
-        return biayaMobil + biayaSopir;
-    }
+    @Override public String getKategori() { return "PREMIUM"; }
+    @Override public String getLabelKategori() { return "Premium"; }
+    @Override public double getTarifSopirHarian() { return 300_000; }
+    @Override public double getDendaPerJam() { return 75_000; }
+    @Override public int getKapasitasTangkiLiter() { return 75; }
+    @Override public int getKapasitasPenumpang() { return 7; }
+    @Override public double getBiayaServisRutin() { return 3_500_000; }
 }
-

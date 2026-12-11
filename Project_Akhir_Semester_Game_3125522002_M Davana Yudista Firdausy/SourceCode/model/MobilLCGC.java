@@ -1,33 +1,21 @@
 package model;
 
 /**
- * P5: Subclass Mobil LCGC (Low Cost Green Car) - Daihatsu Sigra / Toyota Ayla / Calya.
- * Paling terjangkau, irit bahan bakar, cocok untuk pasar rental hemat.
+ * P5: Kelas LCGC (Daihatsu Sigra, Toyota Calya). Mesin 1.2 liter, pilihan termurah untuk dalam kota.
+ * Denda per jam mengikuti pola tarif rental umum: Rp 50.000 untuk mesin di bawah 2.000 cc,
+ * Rp 75.000 untuk 2.000 cc ke atas. Tarif sopir dan biaya servis adalah contoh dan dapat disesuaikan.
  */
 public class MobilLCGC extends Kendaraan {
-    private static final long serialVersionUID = 1L;
 
-    public MobilLCGC(String platNomor, String merk, double hargaBeli, double tarifHarian, int odoMeterKm) {
-        super(platNomor, merk, hargaBeli, tarifHarian, odoMeterKm);
+    public MobilLCGC(String platNomor, String merk, int tahun, double tarifHarian, int odometerKm) {
+        super(platNomor, merk, tahun, tarifHarian, odometerKm);
     }
 
-    @Override
-    public String getKategori() {
-        return "LCGC";
-    }
-
-    @Override
-    public double getBiayaServisRutin() {
-        return 450000.0;
-    }
-
-    @Override
-    public double hitungBiayaSewa(int durasiJam, boolean denganSopir) {
-        if (durasiJam <= 0) throw new IllegalArgumentException("Durasi sewa harus lebih dari 0 jam.");
-        double tarifPerJam = getTarifHarian() / 24.0;
-        double biayaMobil = tarifPerJam * durasiJam;
-        double biayaSopir = denganSopir ? (150000.0 / 24.0 * durasiJam) : 0.0;
-        return biayaMobil + biayaSopir;
-    }
+    @Override public String getKategori() { return "LCGC"; }
+    @Override public String getLabelKategori() { return "LCGC"; }
+    @Override public double getTarifSopirHarian() { return 150_000; }
+    @Override public double getDendaPerJam() { return 50_000; }
+    @Override public int getKapasitasTangkiLiter() { return 36; }
+    @Override public int getKapasitasPenumpang() { return 7; }
+    @Override public double getBiayaServisRutin() { return 450_000; }
 }
-

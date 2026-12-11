@@ -18,7 +18,7 @@ import java.nio.file.Paths;
 public class TestGameSimulationRunner {
 
     private static int totalPassed = 0;
-    private static final int TOTAL_TESTS = 16;
+    private static final int TOTAL_TESTS = 18;
 
     public static void main(String[] args) {
         System.out.println("==========================================================================================");
@@ -42,6 +42,8 @@ public class TestGameSimulationRunner {
         runTestCase(14, "Upgrade Gratis & Bursa Bekas: Alokasi Tier Tinggi & Evaluasi Diskon 60%", () -> testUpgradeGratisDanBursaBekas());
         runTestCase(15, "Branching Crisis Phone Call: Percabangan Terhubung vs Panggilan Gagal", () -> testBranchingTeleponPenyewa());
         runTestCase(16, "Guaranteed GPS Recovery: Garansi Penjemputan Unit 100% Berhasil", () -> testGuaranteedGPSCutoffRecovery());
+        runTestCase(17, "Reputasi Dinamis & Statistik P&L: Rating Garasi dan Laporan Bisnis", () -> testRatingDanStatistikBisnis());
+        runTestCase(18, "Likuidasi Armada: Jual Unit SIAP & Pencegahan Jual Unit Terakhir", () -> testJualMobilLikuidasi());
 
         System.out.println("\n==========================================================================================");
         System.out.printf("  HASIL PENGUJIAN AKHIR: %d DARI %d TEST CASES LULUS (PASS %.1f%%)\n",
@@ -355,6 +357,116 @@ public class TestGameSimulationRunner {
             }
         } catch (Exception e) {
             throw new AssertionError("Exception tidak diharapkan: " + e.getMessage());
+        }
+    }
+
+    private static void testRatingDanStatistikBisnis() {
+        PerusahaanRental rental = new PerusahaanRental("Garasi Rating & P&L", 100000000);
+        if (Math.abs(rental.getRatingGarasi() - 4.5) > 0.001) {
+            throw new AssertionError("Rating awal harus 4.5, aktual: " + rental.getRatingGarasi());
+        }
+
+        // 1. Upgrade Gratis (LCGC -> KELUARGA M 2233 SM): rating +0.10 -> 4.60
+        PesananMasuk pUpgrade = new PesananMasuk(201, "Ibu Sari", "Keluarga", "LCGC", 24, false, true, true, true, false);
+        pUpgrade.setHariMulai(1);
+        pUpgrade.setJamMulai(8);
+        rental.getManajerPesanan().tambahPesanan(pUpgrade);
+        try {
+            rental.konfirmasiSewaDenganUnit(pUpgrade.getId(), "M 2233 SM");
+        } catch (Exception e) {
+            throw new AssertionError("Gagal konfirmasi sewa upgrade: " + e.getMessage());
+        }
+        if (Math.abs(rental.getRatingGarasi() - 4.60) > 0.001) {
+            throw new AssertionError("Rating setelah upgrade gratis harus 4.60, aktual: " + rental.getRatingGarasi());
+        }
+
+        // 2. Tolak Pesanan: rating -0.02 -> 4.58
+        PesananMasuk pTolak = new PesananMasuk(202, "Pak Ditolak", "Pribadi", "LCGC", 12, false, false, false, false, false);
+        rental.getManajerPesanan().tambahPesanan(pTolak);
+        rental.getManajerPesanan().tolakPesanan(pTolak.getId(), rental);
+        if (Math.abs(rental.getRatingGarasi() - 4.58) > 0.001) {
+            throw new AssertionError("Rating setelah tolak pesanan harus 4.58, aktual: " + rental.getRatingGarasi());
+        }
+
+        // 3. Sewa Selesai Normal (majukan waktu melewati jam 8 + 24 jam): rating +0.05 -> 4.63
+        rental.stepSimulation(24 * 60);
+        if (Math.abs(rental.getRatingGarasi() - 4.63) > 0.001) {
+            throw new AssertionError("Rating setelah sewa selesai normal harus 4.63, aktual: " + rental.getRatingGarasi());
+        }
+
+        // 4. Pengeluaran & Statistik P&L
+        try {
+            rental.rekrutSupirBaru(); // -1.000.000
+        } catch (Exception e) {
+            throw new AssertionError("Gagal rekrut supir: " + e.getMessage());
+        }
+
+        double totalMasuk = rental.getKas().getTotalPemasukan();
+        double totalKeluar = rental.getKas().getTotalPengeluaran();
+        if (Math.abs(totalMasuk - 100350000.0) > 1.0) {
+            throw new AssertionError("Total pemasukan harus 100.350.000, aktual: " + totalMasuk);
+        }
+        if (Math.abs(totalKeluar - 1000000.0) > 1.0) {
+            throw new AssertionError("Total pengeluaran harus 1.000.000, aktual: " + totalKeluar);
+        }
+        if (rental.getManajerPesanan().getTotalSewaSelesai() != 1) {
+            throw new AssertionError("Total sewa selesai harus 1, aktual: " + rental.getManajerPesanan().getTotalSewaSelesai());
+        }
+        if (rental.getManajerPesanan().getTotalKrisis() != 0) {
+            throw new AssertionError("Total krisis harus 0, aktual: " + rental.getManajerPesanan().getTotalKrisis());
+        }
+
+        String json = rental.getGameStateJson();
+        if (!json.contains("\"ratingGarasi\":4.6") || !json.contains("\"statistik\":{\"pemasukan\":100350000,\"pengeluaran\":1000000,\"labaBersih\":99350000,\"sewaSelesai\":1,\"krisis\":0}")) {
+            throw new AssertionError("JSON state tidak memuat ratingGarasi atau statistik P&L sesuai format: " + json);
+        }
+
+        // 5. Uji batas clamp rating [1.0, 5.0]
+        rental.ubahRating(5.0);
+        if (rental.getRatingGarasi() != 5.0) throw new AssertionError("Rating maksimal harus 5.0.");
+        rental.ubahRating(-10.0);
+        if (rental.getRatingGarasi() != 1.0) throw new AssertionError("Rating minimal harus 1.0.");
+    }
+
+    private static void testJualMobilLikuidasi() {
+        PerusahaanRental rental = new PerusahaanRental("Garasi Likuidasi", 100000000);
+        double saldoAwal = rental.getKas().getSaldo();
+
+        // Jual Sigra M 1122 SM (hargaBeli 145jt, kondisi 100%, nilai jual = 70% = 101.5jt)
+        double nilaiJual = rental.jualMobil("M 1122 SM");
+        if (Math.abs(nilaiJual - 101500000.0) > 1.0) {
+            throw new AssertionError("Nilai jual Sigra harus 101.500.000, aktual: " + nilaiJual);
+        }
+        if (rental.findKendaraan("M 1122 SM") != null || rental.getArmada().size() != 2) {
+            throw new AssertionError("Unit M 1122 SM harus terhapus dari armada.");
+        }
+        if (Math.abs(rental.getKas().getSaldo() - (saldoAwal + nilaiJual)) > 1.0) {
+            throw new AssertionError("Saldo kas harus bertambah sebesar nilai jual.");
+        }
+
+        // Tidak boleh menjual unit yang sedang DISEWA
+        Kendaraan avanza = rental.findKendaraan("M 2233 SM");
+        avanza.setStatusSewa(Kendaraan.StatusSewa.DISEWA);
+        try {
+            rental.jualMobil("M 2233 SM");
+            throw new AssertionError("Harusnya menolak penjualan unit yang sedang DISEWA!");
+        } catch (IllegalStateException e) {
+            // Expected
+        }
+
+        // Kembalikan SIAP lalu jual unit kedua -> tersisa 1 unit terakhir
+        avanza.setStatusSewa(Kendaraan.StatusSewa.SIAP);
+        rental.jualMobil("M 2233 SM");
+        if (rental.getArmada().size() != 1) {
+            throw new AssertionError("Armada harus tersisa 1 unit.");
+        }
+
+        // Tidak boleh menjual unit terakhir
+        try {
+            rental.jualMobil("M 3344 SM");
+            throw new AssertionError("Harusnya menolak penjualan unit terakhir!");
+        } catch (IllegalStateException e) {
+            // Expected
         }
     }
 }

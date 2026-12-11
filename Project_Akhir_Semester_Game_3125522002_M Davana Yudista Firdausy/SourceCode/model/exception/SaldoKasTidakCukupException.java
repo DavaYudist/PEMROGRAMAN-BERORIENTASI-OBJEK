@@ -2,7 +2,7 @@ package model.exception;
 
 /**
  * Exception saat saldo kas operasional perusahaan tidak mencukupi
- * untuk pembelian armada, gaji supir, bayar sewa garasi, atau biaya operasional lain.
+ * untuk biaya servis, pembelian unit, atau pengeluaran operasional lain.
  */
 public class SaldoKasTidakCukupException extends Exception {
     private final double saldoTersedia;

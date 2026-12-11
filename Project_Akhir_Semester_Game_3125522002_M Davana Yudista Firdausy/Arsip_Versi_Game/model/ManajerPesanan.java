@@ -16,6 +16,7 @@ public class ManajerPesanan implements Serializable {
     private final List<SesiSewa> daftarSesiSewa;
     private long autoIncrementId = 1;
     private long autoIncrementSesiId = 1;
+    private int totalSewaSelesaiArsip = 0;
     private final Random random = new Random();
 
     // Event Krisis Terkini
@@ -42,8 +43,8 @@ public class ManajerPesanan implements Serializable {
         public String toJson() {
             return String.format(Locale.US,
                 "{\"plat\":\"%s\",\"penyewa\":\"%s\",\"pesan\":\"%s\",\"skorRisiko\":%d,\"butuhTindakan\":%b,\"hasil\":\"%s\",\"tahap\":\"%s\"}",
-                plat, penyewa.replace("\"", "\\\""), pesan.replace("\"", "\\\""), skorRisiko, butuhTindakan,
-                hasilTindakan.replace("\"", "\\\""), tahap);
+                PesananMasuk.escapeJson(plat), PesananMasuk.escapeJson(penyewa), PesananMasuk.escapeJson(pesan),
+                skorRisiko, butuhTindakan, PesananMasuk.escapeJson(hasilTindakan), PesananMasuk.escapeJson(tahap));
         }
     }
 
@@ -61,39 +62,74 @@ public class ManajerPesanan implements Serializable {
      * Generator Otomatis Pesanan Pelanggan Domestik Indonesia
      */
     public PesananMasuk generatePesananOtomatis(int hari, int jam) {
-        String[] namaDepan = {"Bpk. Sugeng", "Ibu Sri Wahyuni", "Mas Rian", "Bpk. Bambang", "Pemuda Madura", "Tamu Hotel", "Bpk. Hendra", "Ibu Maya"};
-        String[] namaBelakang = {"Sumenep", "Pamekasan", "Surabaya", "Jakarta", "Malang", "Bangkalan"};
-        String nama = namaDepan[random.nextInt(namaDepan.length)] + " " + namaBelakang[random.nextInt(namaBelakang.length)];
+        return generatePesananOtomatis(hari, jam, null);
+    }
 
-        String[] keperluanList = {
-            "Wisuda Putra di Kampus PENS",
-            "Wisata Keluarga ke Pantai Lombang & Keraton",
-            "Kunjungan Kerja Dinas Pemkab Sumenep",
-            "Pernikahan Saudara di Kalianget",
-            "Proyek Konstruksi Luar Kota",
-            "Acara Mendesak Keluarga (Malam Hari)"
-        };
-        String keperluan = keperluanList[random.nextInt(keperluanList.length)];
+    public PesananMasuk generatePesananOtomatis(int hari, int jam, PerusahaanRental rental) {
+        boolean isCV = (rental != null && rental.isBadanUsahaCV());
+        boolean instansiResmi = isCV && (random.nextDouble() < 0.25);
+
+        String nama;
+        String keperluan;
+        int durasi;
+        boolean dokumen;
+        boolean noHpLama;
+        boolean transfer;
+        boolean blacklist;
+        boolean luarKota;
 
         String[] kategoriList = {"LCGC", "KELUARGA", "MEDIUM_SUV", "MEWAH_VIP"};
-        int katIdx = random.nextInt(kategoriList.length);
-        String kategori = kategoriList[katIdx];
+        String kategori = kategoriList[random.nextInt(kategoriList.length)];
 
-        int[] durasiOpsi = {12, 24, 24, 48, 72, 168}; // Jam
-        int durasi = durasiOpsi[random.nextInt(durasiOpsi.length)];
+        if (instansiResmi) {
+            String[] namaInstansi = {
+                "Pemkab Sumenep", "Dinas PU Jawa Timur", "PT Garam Persero",
+                "Kampus PENS PSDKU", "Bank Jatim Cab. Sumenep", "PLN UP3 Madura"
+            };
+            nama = namaInstansi[random.nextInt(namaInstansi.length)];
+            keperluan = "Kontrak Dinas & Operasional Instansi Resmi";
+            int[] durasiInstansi = {48, 72, 168};
+            durasi = durasiInstansi[random.nextInt(durasiInstansi.length)];
+            dokumen = true;
+            noHpLama = true;
+            transfer = true;
+            blacklist = false;
+            luarKota = false;
+        } else {
+            String[] namaDepan = {"Bpk. Sugeng", "Ibu Sri Wahyuni", "Mas Rian", "Bpk. Bambang", "Pemuda Madura", "Tamu Hotel", "Bpk. Hendra", "Ibu Maya"};
+            String[] namaBelakang = {"Sumenep", "Pamekasan", "Surabaya", "Jakarta", "Malang", "Bangkalan"};
+            nama = namaDepan[random.nextInt(namaDepan.length)] + " " + namaBelakang[random.nextInt(namaBelakang.length)];
 
-        boolean dokumen = random.nextDouble() > 0.35; // 65% lengkap, 35% cuma KTP
-        boolean noHpLama = random.nextDouble() > 0.40; // 60% no lama, 40% no baru
-        boolean transfer = random.nextDouble() > 0.45; // 55% transfer, 45% tunai
-        boolean blacklist = random.nextDouble() < 0.15; // 15% suspect blacklist
+            String[] keperluanList = {
+                "Wisuda Putra di Kampus PENS",
+                "Wisata Keluarga ke Pantai Lombang & Keraton",
+                "Kunjungan Kerja Dinas Pemkab Sumenep",
+                "Pernikahan Saudara di Kalianget",
+                "Proyek Konstruksi Luar Kota",
+                "Acara Mendesak Keluarga (Malam Hari)"
+            };
+            keperluan = keperluanList[random.nextInt(keperluanList.length)];
+
+            int[] durasiOpsi = {12, 24, 24, 48, 72, 168}; // Jam
+            durasi = durasiOpsi[random.nextInt(durasiOpsi.length)];
+
+            dokumen = random.nextDouble() > 0.35; // 65% lengkap, 35% cuma KTP
+            noHpLama = random.nextDouble() > 0.40; // 60% no lama, 40% no baru
+            transfer = random.nextDouble() > 0.45; // 55% transfer, 45% tunai
+            blacklist = random.nextDouble() < 0.15; // 15% suspect blacklist
+            luarKota = keperluan.contains("Luar Kota") || (random.nextDouble() < 0.30);
+        }
+
         boolean supir = (kategori.equals("MEWAH_VIP")) || (random.nextDouble() < 0.25);
+        int hariMulai = (random.nextDouble() < 0.70) ? hari : (hari + 1 + random.nextInt(2));
 
         PesananMasuk p = new PesananMasuk(autoIncrementId++, nama, keperluan, kategori, durasi,
-                supir, dokumen, noHpLama, transfer, blacklist);
-        p.setHariMulai(hari);
+                supir, dokumen, noHpLama, transfer, blacklist, luarKota, instansiResmi);
+        p.setHariMulai(hariMulai);
         p.setJamMulai(jam);
 
         antrianPesanan.add(p);
+        pangkasAntrianPesanan();
         return p;
     }
 
@@ -176,6 +212,20 @@ public class ManajerPesanan implements Serializable {
             throw new IllegalStateException("Jadwal bentrok dengan sewa aktif untuk unit " + platNomor + ".");
         }
 
+        // 2b. Invariant: Validasi Ketersediaan Supir Aktif
+        if (target.isDenganSopir()) {
+            int supirAktif = 0;
+            for (SesiSewa s : daftarSesiSewa) {
+                if (!s.isSelesai() && !s.isDibawaKabur() && s.isDenganSopir()) {
+                    supirAktif++;
+                }
+            }
+            if (supirAktif >= rental.getJumlahSupir()) {
+                throw new IllegalStateException(
+                    "Semua supir sedang bertugas (" + supirAktif + "/" + rental.getJumlahSupir() + "). Silakan rekrut supir baru!");
+            }
+        }
+
         // 3. Kalkulasi Biaya: Jika upgrade gratis, tarif dasar dihitung berdasarkan kelas yang diminta
         double totalBiaya;
         if (carTier > orderTier) {
@@ -201,16 +251,21 @@ public class ManajerPesanan implements Serializable {
 
         // 5. Mutasi State Pesanan
         target.setStatus(PesananMasuk.StatusPesanan.DISEWA);
-        target.setPlatDialokasikan(platNomor);
+        target.setPlatDialokasikan(k.getPlatNomor());
 
         // 6. Catat Transaksi Finansial
         String upgradeNote = (carTier > orderTier) ? " (Upgrade Gratis dari " + target.getKategoriDiminta() + ")" : "";
-        kas.tambahPemasukan(totalBiaya, "Sewa " + k.getMerk() + " [" + platNomor + "] oleh " + target.getNamaPenyewa() + upgradeNote);
+        kas.tambahPemasukan(totalBiaya, "Sewa " + k.getMerk() + " [" + k.getPlatNomor() + "] oleh " + target.getNamaPenyewa() + upgradeNote);
+
+        if (carTier > orderTier) {
+            rental.ubahRating(0.10);
+        }
 
         // 7. Buat Sesi Sewa untuk Gantt Timeline
-        SesiSewa sesi = new SesiSewa(autoIncrementSesiId++, platNomor, target.getNamaPenyewa(),
+        SesiSewa sesi = new SesiSewa(autoIncrementSesiId++, k.getPlatNomor(), target.getNamaPenyewa(),
                 target.getHariMulai(), target.getJamMulai(), target.getDurasiJam(), totalBiaya, target.isDenganSopir());
         daftarSesiSewa.add(sesi);
+        pangkasDaftarSesiSewa();
 
         return true;
     }
@@ -228,9 +283,16 @@ public class ManajerPesanan implements Serializable {
     }
 
     public synchronized void tolakPesanan(long idPesanan) {
+        tolakPesanan(idPesanan, null);
+    }
+
+    public synchronized void tolakPesanan(long idPesanan, PerusahaanRental rental) {
         PesananMasuk target = cariPesanan(idPesanan);
         if (target != null) {
             target.setStatus(PesananMasuk.StatusPesanan.DITOLAK);
+            if (rental != null) {
+                rental.ubahRating(-0.02);
+            }
         }
     }
 
@@ -266,7 +328,7 @@ public class ManajerPesanan implements Serializable {
                 // Cek kemungkinan dibawa kabur berdasarkan skor risiko pesanan
                 PesananMasuk refPesanan = null;
                 for (PesananMasuk p : antrianPesanan) {
-                    if (p.getPlatDialokasikan().equals(k.getPlatNomor()) && p.getStatus() == PesananMasuk.StatusPesanan.DISEWA) {
+                    if (p.getPlatDialokasikan().equalsIgnoreCase(k.getPlatNomor()) && p.getStatus() == PesananMasuk.StatusPesanan.DISEWA) {
                         refPesanan = p;
                         break;
                     }
@@ -280,12 +342,13 @@ public class ManajerPesanan implements Serializable {
                     k.setStatusSewa(Kendaraan.StatusSewa.HILANG);
                     if (refPesanan != null) refPesanan.setStatus(PesananMasuk.StatusPesanan.KABUR_HILANG);
 
-                    String pesan = String.format("PERINGATAN KRISIS! Mobil %s [%s] tidak kembali dan dicurigai digelapkan oleh %s (Skor Risiko: %d)!",
+                    String pesan = String.format("%s %s belum kembali dan diduga digelapkan oleh %s. Skor risiko penyewa %d%%.",
                             k.getMerk(), k.getPlatNomor(), sesi.getNamaPenyewa(), risiko);
 
                     EventKrisis krisis = new EventKrisis(k.getPlatNomor(), sesi.getNamaPenyewa(), pesan, risiko, true);
                     this.krisisAktif = krisis;
                     this.riwayatKrisis.add(krisis);
+                    rental.ubahRating(-0.25);
 
                     throw new MobilDibawaKaburException(pesan, k.getPlatNomor(), sesi.getNamaPenyewa());
                 } else {
@@ -293,12 +356,16 @@ public class ManajerPesanan implements Serializable {
                     sesi.setSelesai(true);
                     k.setStatusSewa(Kendaraan.StatusSewa.SIAP);
                     k.setPenyewaSaatIni("-");
-                    k.kurangiKondisi(5.0 + random.nextInt(5)); // Mesin aus 5-10%
+                    double keausan = k.isBekas() ? (8.0 + random.nextInt(6)) : (5.0 + random.nextInt(5));
+                    k.kurangiKondisi(keausan); // Unit bekas aus lebih cepat (8-13% vs 5-9%)
                     k.tambahOdometer(sesi.getDurasiJam() * 25); // Tambah km
                     if (refPesanan != null) refPesanan.setStatus(PesananMasuk.StatusPesanan.SELESAI);
+                    rental.ubahRating(0.05);
                 }
             }
         }
+        pangkasAntrianPesanan();
+        pangkasDaftarSesiSewa();
     }
 
     // ==========================================================
@@ -328,7 +395,7 @@ public class ManajerPesanan implements Serializable {
         boolean isAnswered = (risiko < 70) && (random.nextDouble() < 0.45);
 
         if (isAnswered) {
-            String pesan = String.format("📞 Panggilan Terhubung! Penyewa (%s) kooperatif: 'Maaf Mas, ban bocor di Arosbaya, sedang dalam perjalanan pulang (estimasi 2 jam lagi).'", namaPenyewa);
+            String pesan = String.format("Telepon tersambung. %s kooperatif: 'Maaf Mas, ban bocor di Arosbaya, sekitar 2 jam lagi sampai.' Denda keterlambatan Rp 100.000 masuk kas.", namaPenyewa);
             // Tambahkan denda keterlambatan Rp 100.000 ke kas perusahaan
             rental.getKas().tambahPemasukan(100000.0, "Denda Keterlambatan Sewa [" + plat + "] - " + namaPenyewa);
             if (k != null) {
@@ -353,7 +420,7 @@ public class ManajerPesanan implements Serializable {
             return "TERHUBUNG:" + pesan;
         } else {
             // Scenario B: Nomor Tidak Aktif / Dialihkan (Indikasi Penggelapan)
-            String pesan = "⚠️ Panggilan Gagal! Nomor dialihkan atau tidak aktif. Indikasi kuat penggelapan unit! Silakan gunakan tindakan eskalasi di bawah.";
+            String pesan = "Nomor penyewa tidak aktif atau dialihkan. Kuat dugaan unit digelapkan, pilih tindakan lanjutan.";
             if (krisisAktif != null && krisisAktif.plat.equalsIgnoreCase(plat)) {
                 krisisAktif.tahap = "ESKALASI";
                 krisisAktif.hasilTindakan = pesan;
@@ -363,7 +430,7 @@ public class ManajerPesanan implements Serializable {
     }
 
     public synchronized String aksiTeleponPenyewa(String plat) {
-        return "⚠️ Panggilan Gagal! Nomor dialihkan atau tidak aktif. Indikasi penggelapan unit!";
+        return "Nomor penyewa tidak aktif atau dialihkan. Kuat dugaan unit digelapkan.";
     }
 
     /**
@@ -376,7 +443,7 @@ public class ManajerPesanan implements Serializable {
         if (k == null) return "GAGAL:Armada tidak ditemukan.";
 
         if (!k.isGPSInstalled()) {
-            return "GAGAL:Gagal! Modul GPS Tracker belum terpasang pada unit ini. Pasang modul GPS di menu Usaha!";
+            return "GAGAL:Unit ini belum memakai GPS, mesin tidak bisa dimatikan dari jauh. Pasang GPS lewat tab Armada.";
         }
 
         // 1. Eksekusi remote engine cutoff contract
@@ -403,7 +470,7 @@ public class ManajerPesanan implements Serializable {
             }
         }
 
-        String hasil = String.format("SUKSES:✅ Relai Pemutus Arus Aktif! Mesin mati total di koordinat GPS terakhir (%.6f, %.6f). Tim penjemput berhasil mengamankan kembali unit %s [%s] ke garasi!",
+        String hasil = String.format("SUKSES:Mesin diputus di titik GPS terakhir (%.6f, %.6f). Tim penjemput membawa %s %s kembali ke garasi, biaya tim Rp 500.000.",
                 k.getLatitude(), k.getLongitude(), k.getMerk(), plat);
 
         if (krisisAktif != null && krisisAktif.plat.equalsIgnoreCase(plat)) {
@@ -426,15 +493,23 @@ public class ManajerPesanan implements Serializable {
             k.setStatusSewa(Kendaraan.StatusSewa.SIAP);
             k.setPenyewaSaatIni("-");
             for (SesiSewa s : daftarSesiSewa) {
-                if (s.getPlatNomor().equalsIgnoreCase(plat)) s.setSelesai(true);
+                if (s.getPlatNomor().equalsIgnoreCase(plat) && !s.isSelesai()) {
+                    s.setSelesai(true);
+                    s.setDibawaKabur(false);
+                }
+            }
+            for (PesananMasuk p : antrianPesanan) {
+                if (p.getPlatDialokasikan().equalsIgnoreCase(plat) && p.getStatus() == PesananMasuk.StatusPesanan.KABUR_HILANG) {
+                    p.setStatus(PesananMasuk.StatusPesanan.SELESAI);
+                }
             }
             if (krisisAktif != null && krisisAktif.plat.equalsIgnoreCase(plat)) {
                 krisisAktif.hasilTindakan = "Polisi berhasil menemukan mobil di gudang penadah. Unit dikembalikan ke garasi.";
                 krisisAktif = null;
             }
-            return "SUKSES:ALHAMDULILLAH! Tim kepolisian berhasil menggerebek lokasi sindikat dan mengembalikan unit " + plat + "!";
+            return "SUKSES:Polisi menemukan unit " + plat + " di lokasi penadah dan mengembalikannya ke garasi.";
         } else {
-            return "GAGAL:KECEWA! Setelah bayar biaya administrasi Rp 5.000.000, penyelidikan polisi nihil / lamban. Mobil masih belum ditemukan.";
+            return "GAGAL:Biaya laporan Rp 5.000.000 sudah dibayar, tetapi penyelidikan belum menemukan unit.";
         }
     }
 
@@ -449,26 +524,32 @@ public class ManajerPesanan implements Serializable {
             k.setStatusSewa(Kendaraan.StatusSewa.SIAP);
             k.setPenyewaSaatIni("-");
             for (SesiSewa s : daftarSesiSewa) {
-                if (s.getPlatNomor().equalsIgnoreCase(plat)) s.setSelesai(true);
+                if (s.getPlatNomor().equalsIgnoreCase(plat) && !s.isSelesai()) {
+                    s.setSelesai(true);
+                    s.setDibawaKabur(false);
+                }
+            }
+            for (PesananMasuk p : antrianPesanan) {
+                if (p.getPlatDialokasikan().equalsIgnoreCase(plat) && p.getStatus() == PesananMasuk.StatusPesanan.KABUR_HILANG) {
+                    p.setStatus(PesananMasuk.StatusPesanan.SELESAI);
+                }
             }
             if (krisisAktif != null && krisisAktif.plat.equalsIgnoreCase(plat)) {
                 krisisAktif.hasilTindakan = "Unit berhasil ditarik paksa dari penadah dengan uang tebusan damai Rp 2.500.000.";
                 krisisAktif = null;
             }
-            return "SUKSES:NEGO BERHASIL! Tim ormas & akamsi berhasil mengamankan kunci mobil. Anda membayar tebusan damai Rp 2.500.000.";
+            return "SUKSES:Mediasi berhasil. Akamsi mengamankan kunci dan unit kembali dengan tebusan Rp 2.500.000.";
         } else {
             double biayaMedis = 1000000.0;
             kas.kurangiPengeluaran(biayaMedis, "Biaya Medis & Pengamanan Bentrok Akamsi");
-            return "GAGAL:GAGAL & RICUH! Terjadi percekcokan di lokasi penadah. Unit dipindahkan ke lokasi tak dikenal!";
+            return "GAGAL:Mediasi gagal dan terjadi keributan. Unit dipindahkan ke lokasi yang tidak diketahui, biaya pengamanan Rp 1.000.000.";
         }
     }
 
     public synchronized String aksiIkhlas(String plat, PerusahaanRental rental) {
         Kendaraan k = rental.findKendaraan(plat);
         if (k != null) {
-            try {
-                rental.getKas().kurangiPengeluaran(0, "Write-off Kerugian Total Penggelapan Unit " + plat + " (" + k.getMerk() + ")");
-            } catch (SaldoKasTidakCukupException ignored) {}
+            rental.getKas().catatCatatanAudit("Write-off Kerugian Total Penggelapan Unit " + plat + " (" + k.getMerk() + ")");
             rental.hapusKendaraan(plat);
             for (SesiSewa s : daftarSesiSewa) {
                 if (s.getPlatNomor().equalsIgnoreCase(plat)) {
@@ -480,7 +561,7 @@ public class ManajerPesanan implements Serializable {
                 krisisAktif.hasilTindakan = "Unit " + plat + " resmi dihapus dari pembukuan (Total Asset Loss / Ikhlas).";
                 krisisAktif = null;
             }
-            return "SUKSES:IKHLAS TOTAL: Unit " + plat + " resmi dihapus dari pembukuan aset perusahaan sebagai kerugian penggelapan.";
+            return "SUKSES:Unit " + plat + " dihapus dari pembukuan sebagai kerugian penggelapan.";
         }
         return "Armada tidak ditemukan.";
     }
@@ -492,9 +573,34 @@ public class ManajerPesanan implements Serializable {
         return null;
     }
 
-    public void tambahPesanan(PesananMasuk p) {
+    public synchronized void tambahPesanan(PesananMasuk p) {
         if (p != null) {
             antrianPesanan.add(p);
+            pangkasAntrianPesanan();
+        }
+    }
+
+    private void pangkasAntrianPesanan() {
+        if (antrianPesanan.size() <= 25) return;
+        Iterator<PesananMasuk> it = antrianPesanan.iterator();
+        while (antrianPesanan.size() > 25 && it.hasNext()) {
+            PesananMasuk p = it.next();
+            if (p.getStatus() == PesananMasuk.StatusPesanan.SELESAI
+                    || p.getStatus() == PesananMasuk.StatusPesanan.DITOLAK) {
+                it.remove();
+            }
+        }
+    }
+
+    private void pangkasDaftarSesiSewa() {
+        if (daftarSesiSewa.size() <= 40) return;
+        Iterator<SesiSewa> it = daftarSesiSewa.iterator();
+        while (daftarSesiSewa.size() > 40 && it.hasNext()) {
+            SesiSewa s = it.next();
+            if (s.isSelesai() && !s.isDibawaKabur()) {
+                it.remove();
+                totalSewaSelesaiArsip++;
+            }
         }
     }
 
@@ -508,6 +614,20 @@ public class ManajerPesanan implements Serializable {
 
     public EventKrisis getKrisisAktif() {
         return krisisAktif;
+    }
+
+    public synchronized int getTotalSewaSelesai() {
+        int count = totalSewaSelesaiArsip;
+        for (SesiSewa s : daftarSesiSewa) {
+            if (s.isSelesai() && !s.isDibawaKabur()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public synchronized int getTotalKrisis() {
+        return riwayatKrisis.size();
     }
 
     public String getAntrianJson() {

@@ -60,6 +60,13 @@ public class WaktuSimulasi implements Serializable {
         this.isPaused = !this.isPaused;
     }
 
+    public synchronized void setWaktu(int hari, int jam, int menit, double kecepatan) {
+        this.hari = Math.max(1, hari);
+        this.jam = Math.max(0, Math.min(23, jam));
+        this.menit = Math.max(0, Math.min(59, menit));
+        setKecepatan(kecepatan);
+    }
+
     public int getHari() { return hari; }
     public int getJam() { return jam; }
     public int getMenit() { return menit; }
@@ -79,7 +86,7 @@ public class WaktuSimulasi implements Serializable {
     public String toJson() {
         return String.format(Locale.US,
             "{\"hari\":%d,\"namaHari\":\"%s\",\"jam\":%d,\"menit\":%d,\"kecepatan\":%.1f,\"isPaused\":%b,\"waktuString\":\"%s\"}",
-            hari, getNamaHari(), jam, menit, kecepatan, isPaused, getWaktuString());
+            hari, PesananMasuk.escapeJson(getNamaHari()), jam, menit, kecepatan, isPaused, PesananMasuk.escapeJson(getWaktuString()));
     }
 }
 
